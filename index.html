@@ -308,6 +308,31 @@ h3{font-size:17px;letter-spacing:-.025em;line-height:1.3}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 
 </style>
+<style>
+:root{--ink:#192744;--muted:#536483;--line:rgba(112,130,185,.24);--surface:rgba(255,255,255,.64);--forest:#5144b4;--deep:#332c78;--accent:#b7b0ff;--green:#5144b4;--soft:#e8e5ff;--shadow:0 12px 35px rgba(57,55,115,.10);--radius:22px;color:var(--ink);background:#e6eafa}
+body{min-height:100vh;background:radial-gradient(ellipse at 7% 3%,#b6d7ff 0,transparent 37%),radial-gradient(ellipse at 88% 11%,#d8bdff 0,transparent 37%),radial-gradient(ellipse at 92% 80%,#b8e9e4 0,transparent 34%),linear-gradient(145deg,#edf1ff,#f5edfc 55%,#e4f1fa);background-attachment:fixed;color:var(--ink)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:linear-gradient(#6579aa0a 1px,transparent 1px),linear-gradient(90deg,#6579aa0a 1px,transparent 1px);background-size:32px 32px}
+.app-header{top:12px;margin:12px auto 0;width:calc(100% - 32px);max-width:1600px;min-height:68px;padding:8px 17px;gap:15px;background:rgba(250,250,255,.68);color:var(--ink);border:1px solid #ffffffb0;border-radius:19px;box-shadow:var(--shadow);backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
+.brand{font-size:22px;letter-spacing:-1px}.brand-mark{background:linear-gradient(145deg,#6854d8,#9685fa);color:white;box-shadow:0 5px 14px #6757c849}.brand small{color:var(--muted);font-size:8px;letter-spacing:1.2px}
+nav{overflow-x:auto;scrollbar-width:none;gap:3px}nav::-webkit-scrollbar{display:none}.nav-item{color:var(--muted);padding:10px 9px;font-size:13px;gap:6px}.nav-item:hover,.nav-item.active{background:#7667e51e;color:var(--deep);box-shadow:inset 0 0 0 1px #7667e52b}.nav-item svg{width:17px;height:17px}
+.header-meta{color:var(--muted);gap:8px}.workspace-badge{border-color:var(--line);color:var(--muted)}.live-dot{background:#22a68a}.command-trigger,.theme-toggle{background:#ffffff6b;color:var(--ink);border:1px solid var(--line);border-radius:11px}.command-trigger kbd{color:var(--muted);border-color:var(--line)}.theme-toggle{padding:9px 12px;font-size:16px}
+.content{max-width:1480px;padding-top:clamp(24px,3vw,46px)}h1{font-weight:760;letter-spacing:-.065em}.page-head .eyebrow:before{background:#7866e8}.eyebrow,.section-kicker{color:var(--green)}
+.card,.stat,.momentum,.hero,.modal-box{background:var(--surface);border:1px solid #ffffffa8;box-shadow:var(--shadow),inset 0 1px #ffffff72;backdrop-filter:blur(20px) saturate(145%);-webkit-backdrop-filter:blur(20px) saturate(145%)}
+.hero{background:linear-gradient(120deg,rgba(54,43,130,.93),rgba(93,79,180,.84) 65%,rgba(118,130,214,.76));border-color:#e4ddff70;color:#fff;min-height:250px}.hero:before{background:repeating-radial-gradient(ellipse at center,transparent 0 16px,#d0caff35 17px 18px,transparent 19px 28px)}.hero:after{background:linear-gradient(90deg,#392b8500,transparent)}.hero p,.hero .field label{color:#e0dcff}.hero .eyebrow{color:#d9d2ff}.hero .btn{background:#e4deff;color:#30246e;border-color:#e4deff}.hero .btn.secondary{background:#ffffff19;color:white;border-color:#ffffff55}.hero .focus-dot,.orbit-dot{background:#bcafff}.dial-ticks{background:repeating-conic-gradient(#d4caffab 0deg 1deg,transparent 1deg 6deg)}.dial{background:conic-gradient(#c4b6ff var(--progress,100%),#7569ae 0)}.dial-inner{background:radial-gradient(circle at 35% 25%,#7261be,#433680 72%);border-color:#ffffff40;color:#fff}.dial-label{color:#ddd5ff}
+.momentum{background:linear-gradient(135deg,#ffffff90,#d4e8ff70);color:var(--ink)}.momentum h2,.momentum p,.momentum-head,.momentum .btn.ghost{color:var(--ink)}.momentum-ring{background:conic-gradient(#6652ce var(--pct,0%),#d9d7f2 0)}.momentum-ring>div{background:#eeebff;color:#433594}.momentum-foot{border-color:var(--line)}
+.btn{background:var(--forest)}.btn.secondary,.chip,.status-select,input,select,textarea,.command-result{background:rgba(255,255,255,.72);color:var(--ink);border-color:var(--line)}.btn.ghost,.command-result svg{color:var(--green)}.stat-icon,.empty-icon,.stat-icon.blue,.stat-icon.orange{background:#7465d51a;color:#5747ae}.tag,.due-badge.later{background:#dedbfa;color:#45369d}.modal{background:#25224864;backdrop-filter:blur(7px)}.modal-box{background:rgba(245,245,255,.94);color:var(--ink)}.track{background:#c5c9df70}.toast{background:#3f337d;color:white}
+.toolkit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}.tool-tile{text-align:left;padding:17px 20px;border:1px solid #ffffffa8;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);backdrop-filter:blur(18px)}.tool-tile:hover{border-color:#8e7de5;transform:translateY(-1px)}.tool-tile b,.tool-tile small{display:block}.tool-tile b{font-size:16px;margin:5px 0}.tool-tile small,.lab-meta{font-size:12px;color:var(--muted)}.tool-tile span{font-size:10px;letter-spacing:1.5px;font-weight:750;color:var(--green)}
+.lab-tabs,.lab-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.lab-card{white-space:pre-wrap;overflow-wrap:anywhere}.lab-card h3{margin:8px 0}.lab-card p{color:var(--muted);line-height:1.55;max-height:160px;overflow:auto}.lab-card .lab-actions{margin:12px 0 0}.lab-card .btn{font-size:12px;padding:7px 10px}.field textarea{width:100%;min-height:130px;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;resize:vertical}.review-card{min-height:210px;text-align:center;display:grid;align-content:center;gap:16px;white-space:pre-wrap}.lab-done{text-decoration:line-through;opacity:.65}
+[data-theme=dark]{--ink:#edf0ff;--muted:#b6bedc;--line:#9b9ec83d;--surface:rgba(38,42,75,.68);--forest:#6655c7;--deep:#ded7ff;--green:#c1b5ff;--soft:#423a74;--shadow:0 12px 35px #090a2633;background:#171a35;color:var(--ink)}
+[data-theme=dark] body{background:radial-gradient(ellipse at 0 0,#283d70,transparent 45%),radial-gradient(ellipse at 90% 15%,#45326b,transparent 45%),linear-gradient(145deg,#171a35,#252442)}
+[data-theme=dark] .app-header,[data-theme=dark] .modal-box{background:rgba(35,37,68,.88);border-color:#7775a34d}
+[data-theme=dark] .card,[data-theme=dark] .stat,[data-theme=dark] .momentum,[data-theme=dark] .tool-tile{border-color:#7775a34d;background:var(--surface);color:var(--ink)}
+[data-theme=dark] .command-trigger,[data-theme=dark] .theme-toggle,[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea,[data-theme=dark] .btn.secondary,[data-theme=dark] .command-result{background:#34345e;color:var(--ink)}
+@media(max-width:1100px){.header-meta{display:none}.app-header{gap:8px}.nav-item{padding:9px 7px}}
+@media(max-width:760px){.app-header{top:5px;margin-top:5px;width:calc(100% - 14px);display:flex;flex-wrap:wrap;padding:8px 10px;gap:6px}.brand{margin-right:auto}nav{order:5;flex-basis:100%}.toolkit{grid-template-columns:1fr}.command-trigger kbd{display:none}.content{padding:23px 14px 45px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
 </head>
 <body>
   <div class="shell">
@@ -415,7 +440,7 @@ function mergeBackup(s,b){
   }
   for(const x of b.tasks){
     let sid=subjects.get(x.subject_id),fid=feeds.get(x.feed_id);
-    if(!sid||!fid||!Number.isFinite(Date.parse(x.due))||!['open','complete','missed','late'].includes(x.status))throw Error('Invalid assignment.');
+    if(!sid||(!fid&&!x.manual)||!Number.isFinite(Date.parse(x.due))||!['open','complete','missed','late'].includes(x.status))throw Error('Invalid assignment.');
     if(!s.tasks.some(y=>y.feed_id===fid&&y.uid===x.uid))s.tasks.push({id:nextId(s.tasks),feed_id:fid,subject_id:sid,uid:String(x.uid),title:String(x.title).slice(0,250),due:x.due,status:x.status,completed_at:x.completed_at,demo:0});
   }
   for(const x of b.sessions){
@@ -815,6 +840,167 @@ function checkReminders(){
   if(changed)localStorage.setItem('studyspace-pages-notified',JSON.stringify(sent));
 }
 start().then(()=>{checkReminders();setInterval(checkReminders,60000)});
+
+</script>
+<script>
+// Study tools are stored separately from the original workspace.
+const labKey='studyspace-pages-lab-v2';
+let labTab='Planner',reviewId=null,showAnswer=false;
+function labRead(){
+  try{let x=JSON.parse(localStorage.getItem(labKey)||'{}');return {notes:x.notes||[],cards:x.cards||[],tasks:x.tasks||[]}}
+  catch{return {notes:[],cards:[],tasks:[]}}
+}
+function labWrite(x){try{localStorage.setItem(labKey,JSON.stringify(x));return true}catch{toast('Storage is full. Export your study lab first.');return false}}
+function labDue(x){return x.cards.filter(c=>!c.due||c.due<=Date.now()).sort((a,b)=>(a.due||0)-(b.due||0))}
+function labDay(){let d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function labOpen(tab){labTab=tab;reviewId=null;showAnswer=false;go('Study lab')}
+function labSwitch(tab){labTab=tab;reviewId=null;showAnswer=false;render()}
+function labSubject(id){return S.subjects.find(s=>s.id===Number(id))?.name||'General'}
+function labAction(label,action,kind='secondary'){return btn(label,'',action,kind)}
+function labTiles(){
+  let x=labRead(),due=labDue(x).length,today=x.tasks.filter(t=>t.date<=labDay()&&!t.done).length;
+  return '<div class="toolkit">'+[['DAILY PLAN',today+' tasks to do','Planner'],['ACTIVE RECALL',due+' cards due','Flashcards'],['KNOWLEDGE BASE',x.notes.length+' notes saved','Notes']].map(([k,t,tab])=>'<button class="tool-tile" onclick="labOpen(\''+tab+'\')"><span>'+k+'</span><b>'+t+' ↗</b><small>Open '+tab.toLowerCase()+'</small></button>').join('')+'</div>';
+}
+function labForm(kind,id){
+  let x=labRead(),list=kind==='note'?x.notes:kind==='card'?x.cards:x.tasks,r=list.find(v=>v.id===id)||{};
+  let title=kind==='note'?'Note':kind==='card'?'Flashcard':'Planner task';
+  let subjects='<div class="field"><label for="labSubject">Subject</label><select id="labSubject"><option value="">General</option>'+S.subjects.map(s=>'<option value="'+s.id+'" '+(String(s.id)===String(r.subject)?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div>';
+  let extra=kind==='task'?field('Plan date','labDate',r.date||labDay(),'date','required'):kind==='card'?'<div class="field"><label for="labBack">Answer</label><textarea id="labBack" required>'+esc(r.back||'')+'</textarea></div>':'<div class="field"><label for="labBack">Note content</label><textarea id="labBack" required>'+esc(r.body||'')+'</textarea></div>';
+  modal('<h2>'+(id?'Edit ':'New ')+title+'</h2><form onsubmit="labSave(event,\''+kind+'\','+(id||0)+')">'+
+    field(kind==='card'?'Question':'Title','labTitle',r.title||'','text','required maxlength="200"')+subjects+extra+
+    '<div class="lab-actions">'+btn('Save','','','') .replace('type="button"','type="submit"')+labAction('Cancel','closeModal()')+'</div></form>');
+}
+function labSave(e,kind,id){
+  e.preventDefault();let x=labRead(),list=kind==='note'?x.notes:kind==='card'?x.cards:x.tasks;
+  let r=list.find(v=>v.id===id);if(!r){r={id:Date.now()+Math.floor(Math.random()*1000)};list.push(r)}
+  r.title=$('labTitle').value.trim();r.subject=$('labSubject').value;
+  if(!r.title)return;
+  if(kind==='note')r.body=$('labBack').value;
+  if(kind==='card'){r.back=$('labBack').value;if(!id){r.due=0;r.step=0}}
+  if(kind==='task'){r.date=$('labDate').value;if(!id)r.done=false}
+  if(labWrite(x)){closeModal();render();toast('Saved to study lab')}
+}
+function labDelete(kind,id){
+  let x=labRead(),key=kind==='note'?'notes':kind==='card'?'cards':'tasks';
+  if(!confirm('Delete this item?'))return;
+  x[key]=x[key].filter(r=>r.id!==id);if(labWrite(x)){reviewId=null;render();toast('Item deleted')}
+}
+function labToggle(id){let x=labRead(),r=x.tasks.find(t=>t.id===id);if(r){r.done=!r.done;if(labWrite(x))render()}}
+function labReview(id){reviewId=id;showAnswer=false;render()}
+function labGrade(id,grade){
+  let x=labRead(),c=x.cards.find(v=>v.id===id);if(!c)return;
+  c.step=grade===0?0:Math.min(5,(c.step||0)+1);
+  let days=grade===0?0:[0,1,3,7,14,30][c.step];
+  c.due=Date.now()+(grade===0?60000:days*86400000);
+  if(labWrite(x)){reviewId=null;showAnswer=false;render();toast(grade?'Review scheduled in '+days+' day(s)':'Review again in one minute')}
+}
+function labExport(){
+  let blob=new Blob([JSON.stringify(labRead(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
+  let a=document.createElement('a');a.href=url;a.download='studyspace-lab.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function labImport(e){
+  let f=e.target.files[0];if(!f)return;
+  try{if(f.size>3000000)throw Error();let b=JSON.parse(await f.text());
+    if(!['notes','cards','tasks'].every(k=>Array.isArray(b[k])&&b[k].length<=10000&&b[k].every(r=>Number.isFinite(r.id)&&typeof r.title==='string')))throw Error();
+    if(!confirm('Replace your study lab with this backup?'))return;
+    if(labWrite(b)){render();toast('Study lab restored')}
+  }catch{toast('Invalid study lab backup.')}
+}
+function labPage(){
+  let x=labRead(),due=labDue(x),kind=labTab==='Notes'?'note':labTab==='Flashcards'?'card':'task';
+  let html=head('STUDY TOOLKIT','Study lab','Plan your day, capture notes, and practice with spaced repetition.',labAction('New '+kind,'labForm(\''+kind+'\')',''));
+  html+='<div class="lab-tabs">'+['Planner','Notes','Flashcards'].map(t=>'<button class="chip '+(t===labTab?'active':'')+'" onclick="labSwitch(\''+t+'\')">'+t+'</button>').join('')+'</div>';
+  if(labTab==='Flashcards'&&reviewId){
+    let c=x.cards.find(v=>v.id===reviewId);if(c)return html+'<section class="card review-card"><div class="section-kicker">ACTIVE RECALL</div><h2>'+esc(c.title)+'</h2>'+(showAnswer?'<p>'+esc(c.back)+'</p><div class="lab-actions" style="justify-content:center">'+labAction('Again','labGrade('+c.id+',0)')+labAction('Remembered','labGrade('+c.id+',1)','')+'</div>':labAction('Reveal answer','showAnswer=true;render()',''))+labAction('Back to cards','labReview(null)')+'</section>';
+  }
+  if(labTab==='Flashcards')html+='<div class="lab-actions">'+labAction('Review '+due.length+' due','labReview('+ (due[0]?.id||0)+')','')+'</div>';
+  if(labTab==='Flashcards'&&reviewId===0)reviewId=null;
+  let list=kind==='note'?x.notes:kind==='card'?x.cards:x.tasks.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  html+='<div class="lab-grid">'+(list.map(r=>'<section class="card lab-card"><div class="lab-meta">'+esc(labSubject(r.subject))+(kind==='task'?' · '+esc(r.date):kind==='card'?' · '+(r.due>Date.now()?'Scheduled':'Due now'):'')+'</div><h3 class="'+(r.done?'lab-done':'')+'">'+esc(r.title)+'</h3>'+(kind==='note'?'<p>'+esc(r.body)+'</p>':'')+'<div class="lab-actions">'+
+    (kind==='task'?labAction(r.done?'Reopen':'Complete','labToggle('+r.id+')'):kind==='card'?labAction('Review','labReview('+r.id+')'):'')+
+    labAction('Edit','labForm(\''+kind+'\','+r.id+')')+labAction('Delete','labDelete(\''+kind+'\','+r.id+')')+'</div></section>').join('')||'<section class="card"><h3>Nothing here yet</h3><p class="sub">Create your first '+kind+' to get started.</p></section>')+'</div>';
+  return html+'<section class="card section-gap"><h3>Study lab backup</h3><p class="sub">These tools save in this browser. Export a separate backup to move them to another device.</p><div class="lab-actions">'+labAction('Export lab','labExport()')+'<label class="btn secondary">Restore lab<input type="file" accept=".json,application/json" hidden onchange="labImport(event)"></label></div></section>';
+}
+pages.splice(pages.length-1,0,['Study lab','spark']);
+const originalRender=render;
+render=function(){
+  if(page==='Study lab'){$('nav').innerHTML=nav();$('content').innerHTML=labPage();return}
+  originalRender();
+  if(page==='Overview')$('content').querySelector('.page-head')?.insertAdjacentHTML('afterend',labTiles());
+};
+function setStudyTheme(t){document.documentElement.dataset.theme=t;localStorage.setItem('studyspace-pages-theme',t);let b=$('studyTheme');if(b){b.textContent=t==='dark'?'☀':'◐';b.setAttribute('aria-label','Switch to '+(t==='dark'?'light':'dark')+' theme')}}
+let themeButton=document.createElement('button');themeButton.id='studyTheme';themeButton.className='theme-toggle';themeButton.type='button';
+themeButton.onclick=()=>setStudyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+document.querySelector('.command-trigger').insertAdjacentElement('afterend',themeButton);
+setStudyTheme(localStorage.getItem('studyspace-pages-theme')||'light');
+
+</script>
+<script>
+// Manual coursework and a portable, self-contained ZIP download.
+function manualForm(id=0){
+  if(!S.subjects.length){toast('Add a subject first.');subjectModal();return}
+  let t=S.tasks.find(x=>x.id===id&&x.manual)||{},d=t.due?new Date(t.due):new Date(Date.now()+86400000);
+  let local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  modal('<h2>'+(id?'Edit':'Add')+' assignment</h2><p class="sub">Enter coursework and its deadline directly.</p><form onsubmit="manualSave(event,'+id+')">'+
+    field('Assignment title','manualTitle',t.title||'','text','required maxlength="250"')+
+    '<div class="field"><label for="manualSubject">Subject</label><select id="manualSubject" required>'+S.subjects.map(s=>'<option value="'+s.id+'" '+(s.id===t.subject_id?'selected':'')+'>'+esc(s.name)+'</option>').join('')+'</select></div>'+
+    field('Deadline','manualDue',local,'datetime-local','required')+
+    '<div class="row-actions"><button class="btn" type="submit">Save assignment</button>'+btn('Cancel','','closeModal()','secondary')+'</div></form>');
+}
+function manualSave(e,id){
+  e.preventDefault();let title=$('manualTitle').value.trim(),due=new Date($('manualDue').value),sid=Number($('manualSubject').value);
+  if(!title||!Number.isFinite(due.getTime())||!S.subjects.some(s=>s.id===sid)){toast('Check the title, subject and deadline.');return}
+  let t=S.tasks.find(x=>x.id===id&&x.manual);
+  if(!t){t={id:nextId(S.tasks),uid:'manual-'+Date.now()+'-'+Math.random().toString(36).slice(2),feed_id:null,manual:true,status:'open',demo:0};S.tasks.push(t)}
+  Object.assign(t,{title,subject_id:sid,due:due.toISOString()});
+  try{writeWorkspace(S);closeModal();render();toast('Assignment saved')}catch{toast('Could not save. Check browser storage.')}
+}
+function manualDelete(id){
+  if(!confirm('Delete this manual assignment?'))return;
+  S.tasks=S.tasks.filter(t=>!(t.id===id&&t.manual));writeWorkspace(S);render();toast('Assignment deleted');
+}
+const priorManualRender=render;
+render=function(){
+  priorManualRender();
+  if(page==='Assignments'){
+    let h=$('content').querySelector('.page-head');
+    if(h){let b=document.createElement('button');b.className='btn';b.textContent='+ Add assignment';b.onclick=()=>manualForm();h.appendChild(b)}
+    let rows=S.tasks.filter(t=>t.manual);
+    if(rows.length){
+      let box=document.createElement('section');box.className='card section-gap';
+      box.innerHTML='<div class="card-head"><div><h2>Manual assignments</h2><p>Edit your directly entered coursework.</p></div></div>'+
+        rows.map(t=>'<div class="feed-row"><span>'+esc(t.title)+'</span><div class="row-actions">'+btn('Edit','','manualForm('+t.id+')','secondary')+btn('Delete','','manualDelete('+t.id+')','danger')+'</div></div>').join('');
+      $('content').appendChild(box);
+    }
+  }
+};
+function portableZip(files){
+  let enc=new TextEncoder(),parts=[],central=[],offset=0,table=new Uint32Array(256);
+  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;table[n]=c>>>0}
+  function crc(bytes){let c=0xffffffff;for(let v of bytes)c=table[(c^v)&255]^(c>>>8);return (c^0xffffffff)>>>0}
+  function header(n){let b=new Uint8Array(n),v=new DataView(b.buffer);return {b,u16:(o,x)=>v.setUint16(o,x,true),u32:(o,x)=>v.setUint32(o,x,true)}}
+  for(let [name,content] of files){
+    let n=enc.encode(name),d=enc.encode(content),sum=crc(d),h=header(30);
+    h.u32(0,0x04034b50);h.u16(4,20);h.u16(6,0x800);h.u32(14,sum);h.u32(18,d.length);h.u32(22,d.length);h.u16(26,n.length);
+    parts.push(h.b,n,d);let c=header(46);c.u32(0,0x02014b50);c.u16(4,20);c.u16(6,20);c.u16(8,0x800);c.u32(16,sum);c.u32(20,d.length);c.u32(24,d.length);c.u16(28,n.length);c.u32(42,offset);
+    central.push(c.b,n);offset+=30+n.length+d.length;
+  }
+  let size=central.reduce((n,b)=>n+b.length,0),end=header(22);end.u32(0,0x06054b50);end.u16(8,files.length);end.u16(10,files.length);end.u32(12,size);end.u32(16,offset);
+  return new Blob([...parts,...central,end.b],{type:'application/zip'});
+}
+function downloadStudySpace(){
+  try{
+    let root=document.documentElement.cloneNode(true);
+    root.querySelector('#nav').innerHTML='';root.querySelector('#content').innerHTML='';root.querySelector('#today').textContent='';
+    root.querySelector('#studyTheme')?.remove();root.querySelector('#portableDownload')?.remove();
+    root.querySelector('#modal').classList.add('hidden');root.querySelector('#modalContent').innerHTML='';
+    root.querySelector('#toast').classList.add('hidden');root.removeAttribute('data-theme');
+    let zip=portableZip([['index.html','<!doctype html>\n'+root.outerHTML],['README.txt','Open index.html in a modern browser. No installation or API key required. Workspace data stays in your browser. Use Settings to export your workspace and Study lab to export its data.'],['.nojekyll','']]);
+    let url=URL.createObjectURL(zip),a=document.createElement('a');a.href=url;a.download='StudySpace.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);toast('StudySpace ZIP prepared');
+  }catch(e){toast('Download failed: '+e.message)}
+}
+let portableButton=document.createElement('button');portableButton.id='portableDownload';portableButton.className='theme-toggle';portableButton.textContent='↓ ZIP';portableButton.title='Download StudySpace';portableButton.onclick=downloadStudySpace;
+document.querySelector('.command-trigger').insertAdjacentElement('afterend',portableButton);
 
 </script>
 </body>
