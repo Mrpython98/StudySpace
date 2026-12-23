@@ -1,5 +1,20 @@
 # StudySpace on Cloudflare
 
+## Study workspace features
+
+- Manage subjects, colors and weekly targets in **Weekly goals**.
+- Add assignments manually or import .ics files and public HTTPS calendar feeds in **Calendars**. Sync preserves matching event status. Assignment filters include open, overdue, complete, missed and late.
+- Configure focus, break and cycle lengths in **Settings**. The focus studio includes a saved music player and a five-minute reward game after a completed block.
+- Notes, spaced-repetition flashcards, planner, StudyPilot and insights use the signed-in server workspace.
+- Export and merge workspace backups in Settings, including older StudySpace Pages backups. Calendar URLs in backups may contain private tokens.
+- In-app deadline reminders appear while the site is open. Email delivery is optional and needs an administrator-configured Cloudflare Email Service binding.
+
+## Optional email delivery
+
+To enable email reminders, onboard a sending domain with Cloudflare Email Service and add a `send_email` binding named `MAILER` in Wrangler. Restrict `allowed_sender_addresses` and `allowed_destination_addresses` to the intended addresses. Set `MAIL_FROM` and the comma-separated `REMINDER_RECIPIENTS` as Worker secrets, keeping addresses out of the public repository. On the Free plan, recipients must be verified destination addresses. Each allowed account can then opt in under Settings. Email delivery is disabled until configured. This sends from the onboarded domain and can deliver to Gmail recipients.
+
+See [Cloudflare email bindings](https://developers.cloudflare.com/email-service/configuration/send-bindings/) for setup and limits.
+
 StudySpace is a hosted, server-backed study workspace. Its Worker serves the interface and authenticated API, D1 stores each account's records, and a scheduled Worker runs StudyPilot. The planning agent uses local rules and requires no AI API key. The website does not offer an application ZIP.
 
 ## Deploy with Cloudflare Workers Builds
