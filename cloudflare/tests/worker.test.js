@@ -4,10 +4,12 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import worker from "../src/worker.js";
 import { initial, analyze, mutate, importBackup } from "../src/workspace.js";
+import { ensureFeatures, featureAction, parseCalendar, calendarAction } from "../src/features.js";
 
 function database() {
   const sql = new DatabaseSync(":memory:");
   sql.exec(readFileSync(new URL("../migrations/0001_init.sql", import.meta.url),"utf8"));
+  sql.exec(readFileSync(new URL("../migrations/0002_reminders.sql", import.meta.url),"utf8"));
   const prepare = (query, values=[]) => ({
     bind: (...v) => prepare(query,v),
     first: async () => sql.prepare(query).get(...values) || null,
@@ -44,6 +46,28 @@ test("accounts, isolation, origin checks, planning and logout", async () => {
     assert.equal((await request("/api/logout",{},cookie)).status,200);
     assert.equal((await request("/api/state",undefined,cookie)).status,401);
   } finally { db.close(); }
+});
+test("subjects, preferences, calendar sync and legacy migration", async()=>{
+  const s=ensureFeatures(initial(60));
+  featureAction(s,{action:"subject.save",name:"Physics",color:"#aabbcc",goal:180});
+  featureAction(s,{action:"preferences",focus:50,break:10,cycles:4,musicUrl:"https://open.spotify.com/playlist/abc"});
+  mutate(s,{action:"settings",weeklyMinutes:300,dailyLimit:3,autoPlan:false,offsetMinutes:60});
+  assert.equal(s.settings.timer.focus,50);
+  const ics="BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:one\r\nSUMMARY:Lab\\, report\r\nDTSTART:20261224T120000Z\r\nEND:VEVENT\r\nEND:VCALENDAR";
+  assert.equal(parseCalendar(ics)[0].title,"Lab, report");
+  calendarAction(s,{action:"feed.add",subject:"Physics"},ics);
+  const f=s.feeds[0], a=s.assignments[0]; a.done=true;a.status="complete";
+  calendarAction(s,{action:"feed.sync",id:f.id},ics.replace("Lab\\, report","Updated"));
+  assert.equal(s.assignments[0].id,a.id);assert.equal(s.assignments[0].done,true);
+  assert.equal(s.assignments[0].title,"Updated");
+  featureAction(s,{action:"subject.save",id:s.subjects[0].id,name:"Mechanics",color:"#aabbcc",goal:240});
+  assert.equal(s.assignments[0].subject,"Mechanics");assert.equal(f.subject,"Mechanics");
+  assert.throws(()=>calendarAction(s,{action:"feed.add",subject:"Physics",url:"https://127.0.0.1/x"},ics),/public HTTPS/);
+  featureAction(s,{action:"feed.delete",id:f.id});assert.equal(s.assignments.length,0);
+  await importBackup(s,{format:"studyspace-pages-backup-v1",subjects:[{id:1,name:"Math",color:"#abcdef",goal:2}],
+    feeds:[],tasks:[{title:"Exam",subject_id:1,due:"2027-01-01T12:00:00Z",status:"late",manual:true}],sessions:[]});
+  assert.equal(s.subjects.find(x=>x.name==="Math").goal,120);
+  assert.equal(s.assignments[0].status,"late");
 });
 test("workspace review and import are validated", async () => {
   const s = initial();
