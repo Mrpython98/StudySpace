@@ -1,4 +1,5 @@
 import { initial, analyze, mutate, importBackup, runAgent } from "./workspace.js";
+import { ensureFeatures, featureAction, calendarAction, fetchCalendar } from "./features.js";
 
 const enc = new TextEncoder(), COOKIE = "__Host-study_session";
 const hex = bytes => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2,"0")).join("");
@@ -31,7 +32,13 @@ async function current(req, db) {
   return db.prepare("SELECT u.* FROM users u JOIN sessions s ON s.user_id=u.id WHERE s.token=? AND s.expires>?")
     .bind(await digest(token), Date.now()).first();
 }
-function state(row) { return { user: { name: row.name, email: row.email }, ...JSON.parse(row.state) }; }
+function state(row, env) {
+  return { user: { name: row.name, email: row.email }, ...ensureFeatures(JSON.parse(row.state)),
+    capabilities: { email: !!(env?.MAILER && env?.MAIL_FROM && allowedEmail(env,row.email)) } };
+}
+function allowedEmail(env,email) {
+  return String(env?.REMINDER_RECIPIENTS || "").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean).includes(email.toLowerCase());
+}
 async function body(req) {
   if (!(req.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json")) throw Error("JSON required.");
   const length = Number(req.headers.get("Content-Length") || 0);
@@ -59,7 +66,7 @@ async function authAllowed(req, db) {
     .bind(key,window).first();
   return row.hits <= 20;
 }
-async function authenticate(path, req, db, d) {
+async function authenticate(path, req, db, d, env) {
   if (!await authAllowed(req,db)) return response(429,{error:"Too many attempts. Try again later."});
   const email = String(d.email || "").trim().toLowerCase(), password = String(d.password || "");
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || password.length > 256)
@@ -82,7 +89,7 @@ async function authenticate(path, req, db, d) {
   const token = random(32);
   await db.prepare("INSERT INTO sessions(token,user_id,expires) VALUES(?,?,?)")
     .bind(await digest(token),row.id,Date.now()+1209600000).run();
-  return response(200,state(row),token);
+  return response(200,state(row,env),token);
 }
 async function save(db, row, s) {
   const r = await db.prepare("UPDATE users SET state=?,version=version+1 WHERE id=? AND version=?")
@@ -97,14 +104,14 @@ async function handle(req, env) {
   if (!db) return response(503,{error:"Database is not configured."});
   if (req.method === "GET" && path === "/api/state") {
     const row = await current(req,db);
-    return row ? response(200,state(row)) : response(401,{error:"Sign in to continue."});
+    return row ? response(200,state(row,env)) : response(401,{error:"Sign in to continue."});
   }
   if (req.method !== "POST") return response(404,{error:"Not found."});
   if (req.headers.get("Origin") !== url.origin ||
       !["same-origin","none"].includes(req.headers.get("Sec-Fetch-Site") || "same-origin"))
     return response(403,{error:"Origin rejected."});
   const d = await body(req);
-  if (path === "/api/register" || path === "/api/login") return authenticate(path,req,db,d);
+  if (path === "/api/register" || path === "/api/login") return authenticate(path,req,db,d,env);
   if (!["/api/logout","/api/action","/api/ask"].includes(path)) return response(404,{error:"Not found."});
   for (let attempt=0; attempt<5; attempt++) {
     const row = await current(req,db);
@@ -113,7 +120,7 @@ async function handle(req, env) {
       await db.prepare("DELETE FROM sessions WHERE token=?").bind(await digest(tokenFrom(req))).run();
       return response(200,{ok:true},"");
     }
-    const s = JSON.parse(row.state);
+    const s = ensureFeatures(JSON.parse(row.state));
     if (path === "/api/ask") {
       const q = String(d.question || "").trim().toLowerCase();
       if (!q || q.length > 500) throw Error("Enter a question of up to 500 characters.");
@@ -126,21 +133,47 @@ async function handle(req, env) {
       else answer = "I can prioritize deadlines, suggest study blocks, and check flashcard reviews. Ask what to study next.";
       return response(200,{answer});
     }
-    if (d.action === "import") await importBackup(s,d.backup);
+    if (d.action==="feed.add" || d.action==="feed.sync") {
+      const feed=d.action==="feed.sync" ? s.feeds.find(f=>f.id===d.id) : null;
+      if (d.action==="feed.sync" && !feed) throw Error("Calendar not found.");
+      const url=feed?.url || (d.action==="feed.add" ? d.url : "");
+      const raw=d.ics || (url ? await fetchCalendar(url) : "");
+      calendarAction(s,d,raw); runAgent(s);
+    } else if (featureAction(s,d)) {
+      if (d.action==="preferences" && s.settings.emailReminders && !(env.MAILER && env.MAIL_FROM && allowedEmail(env,row.email)))
+        throw Error("Email delivery is not configured for this account.");
+      runAgent(s);
+    } else if (d.action === "import") await importBackup(s,d.backup);
     else mutate(s,d);
-    if (await save(db,row,s)) return response(200,{user:{name:row.name,email:row.email},...s});
+    if (await save(db,row,s)) return response(200,state({...row,state:JSON.stringify(s)},env));
   }
   return response(409,{error:"Your workspace changed on another device. Please try again."});
 }
 async function scheduled(env) {
   const db = env.DB;
   const job = await db.prepare("SELECT cursor FROM job_state WHERE name='agent'").first();
-  const rows = await db.prepare("SELECT id,state,version FROM users WHERE id>? ORDER BY id LIMIT 50")
+  const rows = await db.prepare("SELECT id,email,state,version FROM users WHERE id>? ORDER BY id LIMIT 50")
     .bind(job?.cursor || "").all();
   for (const row of rows.results) {
     try {
-      const s = JSON.parse(row.state);
+      const s = ensureFeatures(JSON.parse(row.state));
       runAgent(s); await save(db,row,s);
+      if (s.settings.emailReminders && env.MAILER && env.MAIL_FROM && allowedEmail(env,row.email)) {
+        for (const a of s.assignments.filter(a=>!a.done)) {
+          const left=(Date.parse(a.due)-Date.now())/3600000;
+          const threshold=[48,24,12,6,3].reverse().find(h=>left>0 && left<=h);
+          if (!threshold) continue;
+          const key=a.id+"|"+a.due+"|"+threshold;
+          const claim=await db.prepare("INSERT OR IGNORE INTO reminder_claims(user_id,claim) VALUES(?,?)").bind(row.id,key).run();
+          if (!claim.meta.changes) continue;
+          try {
+            await env.MAILER.send({from:env.MAIL_FROM,to:row.email,subject:"StudySpace deadline reminder",
+              text:a.title+" is due "+a.due+". Open StudySpace to review your plan."});
+          } catch {
+            await db.prepare("DELETE FROM reminder_claims WHERE user_id=? AND claim=?").bind(row.id,key).run();
+          }
+        }
+      }
     } catch { console.error("StudyPilot workspace cycle failed."); }
   }
   const cursor = rows.results.length === 50 ? rows.results.at(-1).id : "";
@@ -154,7 +187,7 @@ export default {
   async fetch(req, env) {
     try { return await handle(req,env); }
     catch (e) {
-      if (e instanceof SyntaxError || (e instanceof Error && /^(Invalid|Check the text|Unknown|Item |Card |Suggestion |Workspace |No available|This backup|Backup |Unsupported|Enter |JSON |Request )/.test(e.message)))
+      if (e instanceof SyntaxError || (e instanceof Error && /^(Invalid|Check the text|Unknown|Item |Card |Suggestion |Workspace |No available|This backup|Backup |Unsupported|Enter |JSON |Request |Use a public|Subject |Move this|Calendar |Choose a valid|Too many calendar|Empty calendar|Email delivery)/.test(e.message)))
         return response(400,{error:e.message.slice(0,160)});
       console.error("StudySpace request failed.");
       return response(503,{error:"Service temporarily unavailable."});

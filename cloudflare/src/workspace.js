@@ -23,7 +23,7 @@ export function initial(offset = 0) {
 export function analyze(s, t = Date.now()) {
   const candidates = [], offset = s.settings.offsetMinutes, today = day(t, offset);
   for (const a of s.assignments) {
-    if (a.done) continue;
+    if (a.done || (a.status && a.status!=="open")) continue;
     const due = Date.parse(a.due), hours = (due - t) / 3600000;
     if (hours <= 168) candidates.push({ key: "assignment:" + a.id + ":" + a.due + ":" + today,
       title: "Work on " + a.title, reason: hours < 0 ? "Overdue assignment" : "Due in " + Math.max(1, Math.floor(hours)) + " hours",
@@ -88,7 +88,7 @@ export function mutate(s, d, deferAgent = false) {
     if (!p) throw Error("Suggestion not found.");
     s.dismissed.push(p.key); s.proposals = s.proposals.filter(x => x.id !== d.id);
   } else if (action === "settings") {
-    s.settings = { weeklyMinutes: num(d.weeklyMinutes, 15, 10080), dailyLimit: num(d.dailyLimit, 1, 10),
+    s.settings = { ...s.settings, weeklyMinutes: num(d.weeklyMinutes, 15, 10080), dailyLimit: num(d.dailyLimit, 1, 10),
       autoPlan: d.autoPlan === true, offsetMinutes: num(d.offsetMinutes, -840, 840) };
     runAgent(s);
   } else if (action === "save") {
@@ -98,7 +98,10 @@ export function mutate(s, d, deferAgent = false) {
     if (x.id && !existing) throw Error("Item not found.");
     const r = { ...(existing || { id: uid(), created: iso(Date.now()) }), title: text(x.title),
       subject: text(x.subject ?? "General", 80, false) || "General" };
-    if (k === "assignments") Object.assign(r, { due: date(x.due), minutes: num(x.minutes ?? 30, 1, 240), done: !!(x.done ?? r.done) });
+    if (k === "assignments") {
+      Object.assign(r, { due: date(x.due), minutes: num(x.minutes ?? 30, 1, 240), done: !!(x.done ?? r.done) });
+      r.status ||= r.done ? "complete" : "open";
+    }
     if (k === "notes") r.body = text(x.body, 30000, false);
     if (k === "cards") { r.answer = text(x.answer, 4000); r.due ||= iso(Date.now()); r.step ||= 0; }
     if (k === "plans") Object.assign(r, { scheduled: date(x.scheduled), minutes: num(x.minutes ?? 25, 1, 240), done: !!(x.done ?? r.done) });
@@ -111,7 +114,7 @@ export function mutate(s, d, deferAgent = false) {
     const r = s[k].find(x => x.id === d.id);
     if (!r) throw Error("Item not found.");
     if (action === "delete") s[k] = s[k].filter(x => x.id !== d.id);
-    else r.done = !r.done;
+    else { r.done = !r.done; if (k==="assignments") r.status=r.done?"complete":"open"; }
     runAgent(s);
   } else if (action === "review") {
     const r = s.cards.find(x => x.id === d.id);
@@ -128,33 +131,69 @@ export function mutate(s, d, deferAgent = false) {
   } else throw Error("Unknown action.");
 }
 export async function importBackup(s, backup) {
+  ensureFeatures(s);
   const bytes = new TextEncoder().encode(JSON.stringify(backup));
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)), b => b.toString(16).padStart(2,"0")).join("");
   if (s.imports.includes(hash)) throw Error("This backup has already been imported.");
-  let source, sessions;
-  if (backup?.format === "studyspace-cloud-v1") {
+  let source, sessions, legacySubjects=[], legacyFeeds=[];
+  if (["studyspace-cloud-v1","studyspace-cloud-v2"].includes(backup?.format)) {
     source = backup.data || {}; sessions = source.sessions || [];
-  } else if (backup?.format === "studyspace-backup-v1") {
+    if (backup.format==="studyspace-cloud-v2") {
+      legacySubjects=source.subjects||[]; legacyFeeds=source.feeds||[];
+    }
+  } else if (["studyspace-backup-v1","studyspace-pages-backup-v1"].includes(backup?.format)) {
     const subjects = new Map((backup.subjects || []).map(x => [x.id, x.name]));
+    legacySubjects=backup.subjects||[]; legacyFeeds=backup.feeds||[];
     source = { assignments: (backup.tasks || []).map(x => ({ title: x.title, subject: subjects.get(x.subject_id) || "General",
-      due: x.due, minutes: 30, done: x.status === "complete" })) };
+      due: x.due, minutes: 30, done: x.status && x.status!=="open", status:x.status||"open", oldFeed:x.feed_id, eventUid:x.uid })) };
     sessions = (backup.sessions || []).map(x => ({ subject: subjects.get(x.subject_id) || "General", minutes: x.minutes, ended: x.ended }));
   } else throw Error("Unsupported backup format.");
   const auto = s.settings.autoPlan; s.settings.autoPlan = false;
   try {
+    if (!Array.isArray(legacySubjects) || legacySubjects.length>100 || !Array.isArray(legacyFeeds) || legacyFeeds.length>100)
+      throw Error("Backup has too many sources.");
+    for (const sub of legacySubjects) {
+      if (!s.subjects.some(x=>x.name.toLowerCase()===String(sub.name).trim().toLowerCase())) {
+        featureAction(s,{action:"subject.save",name:sub.name,color:sub.color||"#a997ff",
+          goal:sub.goalMinutes||Math.round(Number(sub.goal||3)*(backup.format==="studyspace-cloud-v2"?1:60))});
+      }
+    }
+    const feedMap=new Map();
+    for (const f of legacyFeeds) {
+      const subject=legacySubjects.find(x=>x.id===f.subject_id)?.name || f.subject;
+      if (!subject) continue;
+      const url=String(f.url||"");
+      if (url && !url.startsWith("local:")) {
+        let u; try{u=new URL(url)}catch{throw Error("Invalid calendar URL.")}
+        if(u.protocol!=="https:" || u.username || u.password || u.port) throw Error("Use a public HTTPS URL.");
+      }
+      let target=s.feeds.find(x=>url && x.url===url);
+      if (!target) {
+        target={id:uid(),subject,url:url.startsWith("https:")?url:"",kind:url.startsWith("https:")?"url":"file",synced:f.synced||null};
+        s.feeds.push(target);
+      }
+      feedMap.set(f.id,target.id);
+    }
     for (const k of ["assignments", "notes", "cards", "plans"]) {
       const rows = source[k] || [];
       if (!Array.isArray(rows) || rows.length > 500) throw Error("Backup has too many items.");
       for (const row of rows) {
         const { id, ...item } = row;
         mutate(s, { action: "save", kind: k, item }, true);
+        if (k==="assignments") {
+          const a=s.assignments.at(-1);
+          if (["open","complete","missed","late"].includes(row.status)) {a.status=row.status;a.done=row.status!=="open";}
+          const feedId=feedMap.get(row.oldFeed ?? row.feedId);
+          if(feedId && row.eventUid){a.feedId=feedId;a.eventUid=String(row.eventUid).slice(0,500)}
+        }
         if (k === "cards" && row.due) { const c = s.cards.at(-1); c.due = date(row.due); c.step = num(row.step || 0, 0, 5); }
       }
     }
     if (!Array.isArray(sessions) || sessions.length > 5000) throw Error("Invalid sessions.");
     for (const row of sessions) s.sessions.push({ id: uid(), subject: text(row.subject || "General", 80),
-      minutes: num(row.minutes, 1, 120), ended: date(row.ended) });
+      minutes: num(row.minutes, 1, 240), ended: date(row.ended) });
     s.imports.push(hash);
   } finally { s.settings.autoPlan = auto; }
   runAgent(s);
 }
+import { ensureFeatures, featureAction } from "./features.js";
