@@ -267,3 +267,43 @@ function deadlineReminder() {
   if(changed)localStorage.setItem(key,JSON.stringify(sent));
 }
 setInterval(deadlineReminder,60000);
+
+
+// Minimal workspace presentation
+(function(){
+  const sheet=document.createElement('style');
+  sheet.textContent=[
+    ':root{color-scheme:light;--bg:#f7f8f6;--panel:#fff;--panel2:#f1f3f0;--line:#dfe4df;--text:#202923;--muted:#5d6961;--dim:#68756c;--violet:#28745e;--aqua:#176b52;--blue:#28745e;--danger:#a32937;--radius:12px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}',
+    'html,body,body{background:var(--bg);color:var(--text)}h1{font-size:clamp(30px,3vw,40px);font-weight:650;letter-spacing:-.045em}h2{font-size:19px;font-weight:650}',
+    '.shell{grid-template-columns:224px minmax(0,1fr)}.sidebar{background:#fff;border-color:var(--line);backdrop-filter:none;padding:26px 14px 16px;gap:34px}',
+    '.brand-mark{width:36px;height:36px;border-radius:10px;background:var(--aqua);color:#fff;box-shadow:none}.brand-name{font-size:21px;font-weight:700}.nav-label{font-size:11px;color:var(--dim)}',
+    '.nav button{border-radius:8px;padding:10px 12px;color:var(--muted);font-weight:550}.nav button:hover,.nav button.active{background:#e9f2ed;color:var(--aqua);border-color:transparent;box-shadow:none}.avatar{background:#e4eee7;color:var(--aqua);border-radius:50%}',
+    '.workspace{padding:0 clamp(22px,4vw,64px) 48px}.topbar{height:65px;margin-bottom:28px}.page-head{margin-bottom:22px;align-items:center}.page-head p{font-size:14px}',
+    '.search-trigger,.icon-btn,.btn{background:#fff;border:1px solid var(--line);color:var(--text);border-radius:8px;box-shadow:none}.btn{padding:9px 14px;font-weight:600}.btn.primary{background:var(--aqua);color:#fff;border-color:var(--aqua);box-shadow:none}.btn:hover,.icon-btn:hover,.search-trigger:hover{background:#edf1ed}.btn.primary:hover{background:#115640}',
+    '.glass,.panel,.agent-panel,.hero,.auth-intro{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none;backdrop-filter:none}.panel{padding:20px}.panel-head{margin-bottom:14px;align-items:center}.eyebrow{color:var(--muted);font-size:11px}.eyebrow:before{display:none}',
+    '.metrics{gap:12px}.metric{padding:17px 19px;display:flex;flex-direction:column;gap:7px}.metric span{font-size:13px;font-weight:550;color:var(--muted)}.metric strong{font-size:30px;font-weight:650}.dashboard-grid{grid-template-columns:minmax(0,1fr) minmax(250px,310px);gap:16px}.stack{gap:16px}',
+    '.date-tile,.agent-orb,.metric-icon{background:#e9f2ed;color:var(--aqua);border-radius:9px;box-shadow:none}.tag,.pill{background:#edf4ef;color:var(--aqua);border-color:#d7e8dc}.overdue{background:#faedef;color:var(--danger)}.dot{box-shadow:none}',
+    '.chart{height:125px;background:repeating-linear-gradient(to top,transparent 0,transparent 30px,#e4e9e4 31px,#e4e9e4 32px)}.bar{background:#70a58c;box-shadow:none}.progress{background:#e4eae5}.progress i{background:var(--aqua)}',
+    'input,textarea,select{background:#fff;color:var(--text);border-color:#cfd8d0;border-radius:8px}.modal-back{background:#26332b66;backdrop-filter:none}.modal-box{background:#fff;border-color:var(--line);border-radius:14px;box-shadow:0 16px 48px #18241d22}#toast{background:#26382c;color:#fff}',
+    '.auth{min-height:100vh;max-width:none;display:grid;place-items:center;padding:24px;gap:0}.auth-form{width:min(410px,100%);padding:30px}.auth-form .brand{padding:0;margin-bottom:28px}.auth-form h2{font-size:27px;margin-bottom:4px}.auth-form .text-btn{display:block;margin:12px auto 0;font-weight:600}.focus-clock{color:var(--text)}.game-board{background:var(--panel2)}.game-target{background:var(--aqua);color:#fff}',
+    '@media(max-width:900px){.shell{grid-template-columns:68px minmax(0,1fr)}.sidebar{padding:20px 8px;gap:24px}.dashboard-grid{grid-template-columns:1fr}}',
+    '@media(max-width:600px){.shell{display:block}.sidebar{position:fixed;top:auto;bottom:0;width:100%;height:62px;display:block;padding:5px 8px;border-top:1px solid var(--line);overflow-x:auto}.sidebar .brand,.sidebar .side-bottom{display:none}.nav{display:flex;overflow:visible;gap:4px;justify-content:flex-start}.nav button{width:auto;flex:none;flex-direction:column;gap:2px;padding:5px 9px;font-size:10px}.sidebar .nav button span{display:block}.nav .count{display:none}.workspace{padding:0 14px 84px}.topbar{height:55px;margin-bottom:20px}.page-head{align-items:flex-start;flex-direction:column}.metric{padding:12px 9px}.metric span{font-size:11px}.metric strong{font-size:23px}.panel{padding:15px}.auth-form{padding:23px}}'
+  ].join('\n');
+  document.head.appendChild(sheet);
+})();
+brand=function(){return '<div class="brand"><div class="brand-mark">'+icon('brand')+'</div><div class="brand-name">StudySpace</div></div>'};
+auth=function(){root.innerHTML='<div class="auth"><section class="auth-form glass">'+brand()+'<h2>'+(authMode==='login'?'Welcome back':'Create an account')+'</h2><p class="caption">Your personal study workspace.</p><form id="authForm">'+(authMode==='register'?field('Name','name','text','','required maxlength=80 autocomplete=name'):'')+field('Email','email','email','','required autocomplete=email')+field('Password','password','password','','required minlength=10 maxlength=256 autocomplete='+(authMode==='login'?'current-password':'new-password'))+'<div id="authError" class="error" role="alert"></div><button class="btn primary" type="submit">'+(authMode==='login'?'Sign in':'Create account')+'</button></form><button class="text-btn" data-action="auth.switch">'+(authMode==='login'?'Create an account':'Back to sign in')+'</button></section></div>'};
+head=function(k,title,desc,actions=''){return '<div class="page-head"><div><h1>'+esc(title)+'</h1><p>'+esc(desc)+'</p></div>'+actions+'</div>'};
+metric=function(i,n,label){return '<div class="metric glass"><span>'+esc(label)+'</span><strong>'+esc(n)+'</strong></div>'};
+overview=function(){
+  const total=weekly().reduce((a,b)=>a+b,0),goal=S.settings.weeklyMinutes,pct=Math.min(100,Math.round(total/goal*100));
+  const upcoming=S.assignments.filter(a=>!a.done).sort((a,b)=>Date.parse(a.due)-Date.parse(b.due)).slice(0,5);
+  const plans=S.plans.filter(p=>!p.done).sort((a,b)=>Date.parse(a.scheduled)-Date.parse(b.scheduled)).slice(0,3);
+  return head('','Overview','Your study activity and upcoming work.',btn('Add assignment','new','plus','primary','assignments'))+
+    '<div class="metrics">'+metric('timer',hours(total)+'h','Focus this week')+metric('list',S.assignments.filter(a=>!a.done).length,'Open assignments')+metric('target',pct+'%','Weekly goal')+'</div>'+
+    '<div class="dashboard-grid section-space"><div class="stack"><section class="panel"><div class="panel-head"><h2>Upcoming deadlines</h2>'+btn('View all','nav','','small','Assignments')+'</div>'+
+    (upcoming.map(a=>row(a.title,a.subject+' · '+localDate(a.due),'<span class="tag '+dueClass(a.due)+'">'+(dueClass(a.due)?'Overdue':'Open')+'</span>',dateTile(a.due))).join('')||empty('No upcoming assignments.'))+'</section>'+
+    '<section class="panel"><div class="panel-head"><div><h2>Focus activity</h2><p>Minutes studied this week</p></div></div>'+chart()+'<div class="caption section-space">Weekly target · '+total+' / '+goal+' min</div><div class="progress"><i style="width:'+pct+'%"></i></div></section></div>'+
+    '<div class="stack"><section class="panel"><div class="panel-head"><h2>Focus</h2></div><p class="caption">Start a timed study session.</p><div class="actions section-space">'+btn('Open focus','nav','play','primary','Focus')+'</div></section>'+
+    '<section class="panel"><div class="panel-head"><h2>Next study blocks</h2></div>'+(plans.map(p=>row(p.title,localDate(p.scheduled)+' · '+p.minutes+' min')).join('')||empty('No blocks planned.'))+btn('Open planner','nav','','small','Planner')+'</section>'+agentPanel()+'</div></div>';
+};
