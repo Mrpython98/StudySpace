@@ -307,3 +307,6 @@ overview=function(){
     '<div class="stack"><section class="panel"><div class="panel-head"><h2>Focus</h2></div><p class="caption">Start a timed study session.</p><div class="actions section-space">'+btn('Open focus','nav','play','primary','Focus')+'</div></section>'+
     '<section class="panel"><div class="panel-head"><h2>Next study blocks</h2></div>'+(plans.map(p=>row(p.title,localDate(p.scheduled)+' · '+p.minutes+' min')).join('')||empty('No blocks planned.'))+btn('Open planner','nav','','small','Planner')+'</section>'+agentPanel()+'</div></div>';
 };
+
+// Render once the workspace presentation is ready.
+render();
